@@ -1,0 +1,70 @@
+---
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@/styles/global.css";
+
+import GridOverlay from "@/components/ui/GridOverlay.astro";
+import { siteData } from "@/data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = siteData.seo.title, description = siteData.seo.description } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://example.com");
+const ogImageURL = new URL(siteData.seo.ogImage, Astro.site ?? "https://example.com");
+---
+
+<!doctype html>
+<html lang={siteData.seo.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#F5F1E8" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:locale" content="id_ID" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={siteData.seo.twitterHandle} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Enable .js FOUC protection only when motion is allowed -->
+    <script is:inline>
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("js");
+      }
+    </script>
+  </head>
+  <body class="bg-paper text-ink antialiased">
+    <a
+      href="#main-content"
+      class="type-label fixed top-3 left-3 z-[100] -translate-y-24 bg-cobalt px-4 py-3 text-paper transition-transform duration-150 focus:translate-y-0"
+    >
+      {siteData.skipLinkLabel}
+    </a>
+
+    <slot />
+
+    <GridOverlay />
+
+    <script>
+      import { initPortfolioAnimations } from "@/scripts/main";
+      initPortfolioAnimations();
+    </script>
+  </body>
+</html>

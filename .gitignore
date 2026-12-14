@@ -1,0 +1,22 @@
+dist/
+.astro/
+.vercel/
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+.agent/
+snapgent-extension/
+
+# Konten yang dikelola lewat dashboard. projects.json dibuat otomatis;
+# gambar unggahan baru tidak perlu masuk repo, tapi gambar contoh disimpan.
+data/projects.json
+data/local.db*
+data/revoked-sessions.json
+data/uploads/*
+!data/uploads/project-01.png
+!data/uploads/project-02.png
+!data/uploads/project-03.png
+!data/uploads/project-04.png

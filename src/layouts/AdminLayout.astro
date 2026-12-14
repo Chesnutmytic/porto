@@ -1,0 +1,82 @@
+---
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@/styles/global.css";
+import "@/styles/admin.css";
+
+interface Props {
+  title: string;
+  active?: "projects";
+  narrow?: boolean;
+}
+
+const { title, active, narrow = false } = Astro.props;
+const session = Astro.locals.session;
+const username = session?.username ?? "";
+const csrfToken = Astro.locals.csrfToken;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    {csrfToken && <meta name="csrf-token" content={csrfToken} />}
+    <meta name="theme-color" content="#F5F1E8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Dashboard</title>
+  </head>
+  <body class="bg-paper text-ink antialiased">
+    <a
+      href="#admin-main"
+      class="type-label fixed top-3 left-3 z-[100] -translate-y-24 bg-cobalt px-4 py-3 text-paper transition-transform duration-150 focus:translate-y-0"
+    >
+      Lewati ke konten
+    </a>
+
+    <div class="admin-shell">
+      <header class="admin-header">
+        <div class="admin-header__row">
+          <a href={session ? "/admin/projects" : "/admin/login"} class="admin-wordmark">
+            <span aria-hidden="true"></span>
+            Dashboard
+          </a>
+
+          <nav class="admin-nav" aria-label="Navigasi dashboard">
+            {
+              session && (
+                <a
+                  href="/admin/projects"
+                  aria-current={active === "projects" ? "page" : undefined}
+                >
+                  Kelola proyek
+                </a>
+              )
+            }
+            <a href="/" target="_blank" rel="noopener noreferrer">
+              Lihat situs
+            </a>
+            {
+              session && (
+                <form method="post" action="/admin/logout">
+                  <input type="hidden" name="_csrf" value={csrfToken} />
+                  <button type="submit">Keluar</button>
+                </form>
+              )
+            }
+          </nav>
+        </div>
+      </header>
+
+      <main id="admin-main" class={`admin-main ${narrow ? "admin-main--narrow" : ""}`} tabindex="-1">
+        <slot />
+      </main>
+
+      <footer class="admin-footer">
+        {session ? `Masuk sebagai ${username} · Mode pemeliharaan konten proyek` : "Akses terbatas · Dashboard konten proyek"}
+      </footer>
+    </div>
+  </body>
+</html>

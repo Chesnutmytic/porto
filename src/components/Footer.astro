@@ -1,0 +1,106 @@
+---
+import IconArrowUpRight from "@/components/ui/IconArrowUpRight.astro";
+import { siteData } from "@/data/site";
+
+const isHome = Astro.url.pathname === "/";
+const homeHref = (hash: string): string => (isHome ? hash : `/${hash}`);
+---
+
+<footer class="relative z-20 overflow-hidden bg-paper pt-14 pb-6 text-ink rule-ink-t lg:pt-16 lg:pb-8">
+  <div class="mx-auto max-w-[1600px] px-[var(--margin)]">
+    <div class="grid grid-cols-4 gap-x-[var(--gutter)] gap-y-10 md:grid-cols-8 lg:grid-cols-12">
+      <!-- Col 1-4: Wordmark + 1-sentence summary -->
+      <div data-anim="footer-col" class="col-span-4 md:col-span-4 lg:col-span-4">
+        <div class="flex items-center gap-2.5">
+          <span class="font-display text-[20px] font-semibold tracking-[-0.02em] text-ink">
+            {siteData.brand.name}
+          </span>
+          <span class="inline-block h-2 w-2 rounded-full bg-cobalt" aria-hidden="true"></span>
+        </div>
+        <p class="type-body mt-3 max-w-[36ch] text-[var(--ink-60)]">{siteData.footer.summary}</p>
+      </div>
+
+      <!-- Col 5-7: Navigation -->
+      <div data-anim="footer-col" class="col-span-2 md:col-span-2 lg:col-span-3">
+        <p class="type-label text-[var(--ink-60)]">{siteData.footer.navHeading}</p>
+        <ul class="mt-4 space-y-2.5">
+          {siteData.nav.links.map((item) => (
+            <li>
+              <a
+                href={homeHref(item.href)}
+                class="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-ink transition-colors duration-200 hover:text-cobalt"
+              >
+                <span class="type-label text-[10px] text-[var(--ink-60)] tabular-nums">
+                  {item.index}
+                </span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Col 8-10: Social -->
+      <div data-anim="footer-col" class="col-span-2 md:col-span-2 lg:col-span-3">
+        <p class="type-label signal-underline text-[var(--ink-60)]">
+          {siteData.footer.socialHeading}
+        </p>
+        <ul class="mt-4 space-y-2.5">
+          {siteData.footer.socials.map((social) => {
+            const isExternal = social.href.startsWith("http");
+            return (
+              <li>
+                <a
+                  href={social.href}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  class="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-medium text-ink transition-colors duration-200 hover:text-cobalt"
+                >
+                  <span>{social.label}</span>
+                  <IconArrowUpRight
+                    size={16}
+                    class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <!-- Col 11-12: Back to top -->
+      <div
+        data-anim="footer-col"
+        class="col-span-4 flex items-start md:col-span-8 md:justify-end lg:col-span-2"
+      >
+        <button
+          id="back-to-top"
+          type="button"
+          class="type-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-ink px-4 py-2.5 text-ink transition-colors duration-200 hover:bg-ink hover:text-paper"
+        >
+          <span>{siteData.footer.backToTopLabel}</span>
+          <span aria-hidden="true">↑</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom hairline meta row -->
+    <div class="mt-12 grid grid-cols-1 gap-4 pt-6 hairline-t md:grid-cols-3 md:items-center">
+      <p class="type-label text-[var(--ink-60)]">{siteData.footer.copyrightPrefix}</p>
+      <p class="type-label text-[var(--ink-60)] md:text-center">{siteData.footer.builtWith}</p>
+      <p class="type-label text-ink tabular-nums md:text-right">
+        Waktu lokal: <span id="local-time">--:--</span> {siteData.footer.timezoneLabel}
+      </p>
+    </div>
+
+    <!-- Giant cropped cobalt wordmark closure -->
+    <div aria-hidden="true" class="mt-8 -mb-3 overflow-hidden select-none lg:mt-10 lg:-mb-5">
+      <p
+        data-anim="footer-wordmark"
+        class="font-display text-[clamp(2rem,7.8vw,7.5rem)] leading-[0.88] font-semibold tracking-[-0.045em] whitespace-nowrap text-cobalt"
+      >
+        {siteData.brand.name}
+      </p>
+    </div>
+  </div>
+</footer>

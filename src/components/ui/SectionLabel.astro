@@ -1,0 +1,15 @@
+---
+interface Props {
+  index: string;
+  label: string;
+  tone?: "default" | "cobalt";
+  class?: string;
+}
+
+const { index, label, tone = "default", class: className = "" } = Astro.props;
+const toneClass = tone === "cobalt" ? "text-[var(--paper-90)]" : "text-[var(--ink-60)]";
+---
+
+<p class={`type-label tabular-nums ${toneClass} ${className}`}>
+  ({index}) / {label}
+</p>

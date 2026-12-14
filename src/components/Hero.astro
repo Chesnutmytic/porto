@@ -1,0 +1,108 @@
+---
+import { siteData } from "@/data/site";
+---
+
+<section
+  id="top"
+  aria-label="Perkenalan utama"
+  class="relative z-10 flex min-h-[max(640px,100svh)] flex-col justify-between bg-paper pt-20 pb-8 md:pt-24 md:pb-10 lg:pt-24 lg:pb-10"
+>
+  <div
+    data-anim="hero-layer"
+    class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-[var(--margin)] will-change-transform"
+  >
+    <!-- Top meta bar -->
+    <div>
+      <div
+        data-anim="hero-line-top"
+        aria-hidden="true"
+        class="h-[1px] w-full origin-left bg-[var(--line)]"
+      ></div>
+
+      <div class="mt-4 grid grid-cols-4 gap-x-[var(--gutter)] md:grid-cols-8 lg:grid-cols-12">
+        <p
+          data-anim="hero-meta-top"
+          class="type-label col-span-2 text-[var(--ink-60)] md:col-span-3 lg:col-span-4"
+        >
+          {siteData.hero.topLeft}
+        </p>
+
+        <p
+          data-anim="hero-meta-top"
+          class="type-label hidden text-[var(--ink-60)] md:col-span-3 md:block lg:col-span-4 lg:text-center"
+        >
+          {siteData.hero.topCenter}
+        </p>
+
+        <div data-anim="hero-meta-top" class="col-span-2 text-right md:col-span-2 lg:col-span-4">
+          <a
+            href="#about"
+            class="type-label inline-flex min-h-[44px] items-start gap-1.5 text-ink transition-colors duration-200 hover:text-cobalt"
+          >
+            <span>{siteData.hero.topRight}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Display headline + single Swiss geometric accent -->
+    <div class="relative my-6 grid grid-cols-4 items-end gap-x-[var(--gutter)] md:my-8 md:grid-cols-8 lg:my-10 lg:grid-cols-12">
+      <h1
+        data-anim="hero-title"
+        class="type-display-hero signal-underline col-span-4 text-ink md:col-span-7 lg:col-span-10"
+      >
+        {siteData.hero.headlineLines.map((line) => {
+          if (!line.accentWord) {
+            return <span class="block">{line.text}</span>;
+          }
+          const parts = line.text.split(line.accentWord);
+          return (
+            <span class="block">
+              {parts[0]}
+              <span class="text-cobalt">{line.accentWord}</span>
+              {parts[1]}
+            </span>
+          );
+        })}
+      </h1>
+
+      <!-- Single Swiss geometric accent -->
+      <div class="hidden justify-end pb-2 md:col-span-1 md:flex lg:col-span-2" aria-hidden="true">
+        <div data-anim="hero-shape" class="h-16 w-16 bg-cobalt lg:h-28 lg:w-28"></div>
+      </div>
+    </div>
+
+    <!-- Bottom row: Lead + Focus Table -->
+    <div>
+      <div
+        data-anim="hero-line-bottom"
+        aria-hidden="true"
+        class="h-[1px] w-full origin-left bg-[var(--line)]"
+      ></div>
+
+      <div class="mt-5 grid grid-cols-4 gap-x-[var(--gutter)] gap-y-8 md:grid-cols-8 lg:mt-6 lg:grid-cols-12">
+        <p
+          data-anim="hero-lead"
+          class="type-lead col-span-4 max-w-[62ch] text-ink md:col-span-4 lg:col-span-4"
+        >
+          {siteData.hero.lead}
+        </p>
+
+        <dl data-anim="hero-focus" class="col-span-4 md:col-span-4 lg:col-span-4 lg:col-start-9">
+          {siteData.hero.focusTable.map((row, idx) => (
+            <div
+              class:list={[
+                "flex items-baseline justify-between gap-4 py-2.5",
+                idx === 0 ? "hairline-t hairline-b" : "hairline-b",
+              ]}
+            >
+              <dt class="type-label shrink-0 text-[var(--ink-60)]">{row.label}</dt>
+              <dd class="type-body text-right font-medium text-ink">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

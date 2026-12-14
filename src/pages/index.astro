@@ -1,0 +1,23 @@
+---
+import About from "@/components/About.astro";
+import Cta from "@/components/Cta.astro";
+import Footer from "@/components/Footer.astro";
+import Hero from "@/components/Hero.astro";
+import Navbar from "@/components/Navbar.astro";
+import Projects from "@/components/Projects.astro";
+import Base from "@/layouts/Base.astro";
+import { listProjects, withDisplayIndex } from "@/lib/projects-store";
+
+const projects = withDisplayIndex(await listProjects());
+---
+
+<Base>
+  <Navbar />
+  <main id="main-content" tabindex="-1">
+    <Hero />
+    <About />
+    <Projects projects={projects} />
+    <Cta />
+  </main>
+  <Footer />
+</Base>

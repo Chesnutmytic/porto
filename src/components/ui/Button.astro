@@ -1,0 +1,57 @@
+---
+import IconArrowUpRight from "./IconArrowUpRight.astro";
+
+interface Props {
+  href?: string;
+  variant?: "primary" | "secondary" | "on-cobalt";
+  download?: boolean | string;
+  external?: boolean;
+  ariaLabel?: string;
+  class?: string;
+  dataAnim?: string;
+  dataMagnetic?: boolean;
+}
+
+const {
+  href = "#",
+  variant = "primary",
+  download,
+  external = false,
+  ariaLabel,
+  class: className = "",
+  dataAnim,
+  dataMagnetic = false,
+} = Astro.props;
+
+const baseClasses =
+  "group inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-between gap-3 rounded-none text-[15px] font-medium leading-none transition-colors duration-300";
+
+const variantClasses: Record<NonNullable<Props["variant"]>, string> = {
+  primary: "h-[52px] bg-ink px-7 py-4 text-paper hover:bg-cobalt",
+  secondary:
+    "h-[52px] border border-ink bg-transparent px-7 py-4 text-ink hover:bg-ink hover:text-paper",
+  "on-cobalt": "h-[52px] bg-paper px-7 py-4 text-ink hover:bg-ink hover:text-paper",
+};
+
+const relAttr = external ? "noopener noreferrer" : undefined;
+const targetAttr = external ? "_blank" : undefined;
+---
+
+<a
+  href={href}
+  download={download}
+  target={targetAttr}
+  rel={relAttr}
+  aria-label={ariaLabel}
+  data-anim={dataAnim}
+  data-magnetic={dataMagnetic ? "true" : undefined}
+  class={`${baseClasses} ${variantClasses[variant]} ${className}`}
+>
+  <span>
+    <slot />
+  </span>
+  <IconArrowUpRight
+    size={18}
+    class="shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-[6px]"
+  />
+</a>

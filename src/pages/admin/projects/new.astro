@@ -1,0 +1,58 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import ProjectForm from "@/components/admin/ProjectForm.astro";
+import { emptyProjectForm, parseProjectForm, toProjectInput } from "@/lib/project-form";
+import { createProject } from "@/lib/projects-store";
+import { saveUploadedImage } from "@/lib/uploads";
+
+const { request } = Astro;
+
+let values = emptyProjectForm;
+let errors = {};
+
+if (request.method === "POST") {
+  const form = await request.formData();
+  const parsed = parseProjectForm(form);
+  values = parsed.values;
+  errors = parsed.errors;
+
+  let imageUrl = parsed.values.imageUrl;
+
+  if (parsed.imageFile) {
+    const upload = await saveUploadedImage(parsed.imageFile);
+    if (upload.ok) {
+      imageUrl = upload.url;
+      values = {
+        ...values,
+        imageUrl: upload.url,
+        imageAlt: values.imageAlt || `Ilustrasi tampilan ${values.title}`,
+      };
+    } else {
+      errors = { ...errors, imageUrl: upload.error };
+    }
+  }
+
+  if (Object.keys(errors).length === 0) {
+    const project = await createProject(toProjectInput(values, parsed.stackList, imageUrl));
+    return Astro.redirect(`/admin/projects/${project.id}?saved=1`, 303);
+  }
+
+  Astro.response.status = 400;
+}
+---
+
+<AdminLayout title="Proyek baru" active="projects">
+  <p class="admin-kicker">Proyek baru</p>
+  <h1 class="admin-title">Tambah proyek</h1>
+  <p class="admin-lede">
+    Isi bagian identitas, tulisan halaman, dan gambar. Simpan sebagai draf bila belum siap
+    ditampilkan di halaman utama.
+  </p>
+
+  <ProjectForm
+    action="/admin/projects/new"
+    values={values}
+    errors={errors}
+    submitLabel="Simpan proyek"
+  />
+</AdminLayout>

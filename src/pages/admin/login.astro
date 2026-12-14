@@ -1,0 +1,153 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import {
+  clearLoginAttempts,
+  createSessionValue,
+  getClientIp,
+  isAuthConfigured,
+  isSecureRequest,
+  loginCooldownSeconds,
+  registerFailedLogin,
+  SESSION_COOKIE,
+  verifyCredentials,
+} from "@/lib/auth";
+
+const { request, url, cookies, clientAddress, locals } = Astro;
+
+const rawNext = url.searchParams.get("next") ?? "";
+const next = rawNext.startsWith("/admin") && !rawNext.startsWith("//") ? rawNext : "/admin/projects";
+
+const authReady = isAuthConfigured();
+let errorMessage = authReady
+  ? ""
+  : "Autentikasi belum dikonfigurasi. Atur ADMIN_USERNAME, ADMIN_PASSWORD, dan AUTH_SECRET (min. 32 karakter) di .env.";
+let username = "";
+
+if (!authReady) {
+  Astro.response.status = 503;
+}
+
+if (request.method === "POST") {
+  if (!authReady) {
+    Astro.response.status = 503;
+  } else {
+    let form: FormData | null = null;
+    try {
+      form = await request.formData();
+    } catch {
+      Astro.response.status = 400;
+      errorMessage = "Permintaan tidak valid.";
+    }
+
+    if (form) {
+      const rawUsername = form.get("username");
+      const rawPassword = form.get("password");
+      username = typeof rawUsername === "string" ? rawUsername.trim() : "";
+      const password = typeof rawPassword === "string" ? rawPassword : "";
+
+      let resolvedAddress: string | undefined;
+      try {
+        resolvedAddress = clientAddress;
+      } catch {
+        resolvedAddress = undefined;
+      }
+      const ip = getClientIp(request, resolvedAddress);
+
+      const cooldown = loginCooldownSeconds(ip);
+      if (cooldown > 0) {
+        Astro.response.status = 429;
+        errorMessage = `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(cooldown / 60)} menit.`;
+      } else if (username.length === 0 || username.length > 256 || password.length > 512) {
+        registerFailedLogin(ip);
+        Astro.response.status = 401;
+        errorMessage = "Nama pengguna atau kata sandi salah.";
+      } else {
+        const result = verifyCredentials(username, password);
+        if (result.ok) {
+          clearLoginAttempts(ip);
+          const session = createSessionValue(result.username);
+          cookies.set(SESSION_COOKIE, session.value, {
+            path: "/",
+            httpOnly: true,
+            sameSite: "lax",
+            secure: isSecureRequest(request, url),
+            maxAge: session.maxAge,
+          });
+          return Astro.redirect(next, 303);
+        }
+
+        if (result.reason === "misconfigured") {
+          Astro.response.status = 503;
+          errorMessage = "Autentikasi belum dikonfigurasi dengan benar.";
+        } else {
+          registerFailedLogin(ip);
+          Astro.response.status = 401;
+          errorMessage = "Nama pengguna atau kata sandi salah.";
+        }
+      }
+    }
+  }
+}
+
+Astro.response.headers.set("Cache-Control", "no-store");
+const csrfToken = locals.csrfToken;
+---
+
+<AdminLayout title="Masuk" narrow>
+  <p class="admin-kicker">Akses terbatas</p>
+  <h1 class="admin-title">Masuk dashboard</h1>
+  <p class="admin-lede">
+    Halaman ini dipakai untuk menambah, menyunting, dan menerbitkan proyek di portofolio.
+  </p>
+
+  {
+    errorMessage && (
+      <p class="admin-alert" data-tone="error" role="alert">
+        {errorMessage}
+      </p>
+    )
+  }
+
+  <form method="post" action={`/admin/login?next=${encodeURIComponent(next)}`} class="admin-form login-card">
+    <input type="hidden" name="_csrf" value={csrfToken} />
+
+    <div class="field">
+      <label for="username">Nama pengguna</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        class="admin-input"
+        value={username}
+        maxlength="256"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+      />
+    </div>
+
+    <div class="field" style="margin-top: 18px;">
+      <label for="password">Kata sandi</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        class="admin-input"
+        maxlength="512"
+        autocomplete="current-password"
+        required
+      />
+    </div>
+
+    <div class="login-actions">
+      <button type="submit" class="admin-btn admin-btn--primary" disabled={!authReady}>
+        Masuk
+      </button>
+    </div>
+
+    <p class="login-meta">
+      Sesi berlaku 12 jam. Setelah keluar, cookie sesi dihapus dan token dicabut di server.
+    </p>
+  </form>
+</AdminLayout>

@@ -1,0 +1,82 @@
+---
+import ProjectCard from "@/components/ProjectCard.astro";
+import Button from "@/components/ui/Button.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import { siteData } from "@/data/site";
+import type { Project } from "@/lib/projects-store";
+
+type ProjectWithIndex = Project & { index: string };
+
+interface Props {
+  projects: ProjectWithIndex[];
+}
+
+const { projects } = Astro.props;
+const totalCount = String(projects.length).padStart(2, "0");
+const withPreview = projects.filter((project) => project.image);
+---
+
+<section
+  id="projects"
+  aria-labelledby="projects-heading"
+  class="relative z-20 bg-paper pb-[var(--section-space)]"
+>
+  <div class="mx-auto max-w-[1600px] px-[var(--margin)]">
+    <div class="rule-ink-t pt-6">
+      <SectionLabel index={siteData.projects.sectionIndex} label={siteData.projects.sectionLabel} />
+    </div>
+
+    <div class="mt-8 flex items-end justify-between gap-6 md:mt-10">
+      <h2 id="projects-heading" class="type-h1 signal-underline text-ink">
+        {siteData.projects.heading}
+      </h2>
+      <p class="font-display text-[clamp(1.75rem,4vw,3.5rem)] font-semibold leading-none tracking-[-0.03em] text-cobalt tabular-nums">
+        <span aria-hidden="true">({totalCount})</span>
+        <span class="sr-only">Total {projects.length} proyek</span>
+      </p>
+    </div>
+
+    {projects.length === 0 ? (
+      <p class="type-body mt-10 max-w-[52ch] text-[var(--ink-60)] md:mt-14">
+        Belum ada proyek yang diterbitkan.
+      </p>
+    ) : (
+      <ul data-anim="projects-list" class="mt-10 md:mt-14">
+        {projects.map((project, idx) => (
+          <ProjectCard project={project} isLast={idx === projects.length - 1} />
+        ))}
+      </ul>
+    )}
+
+    <div class="mt-12 flex justify-start md:mt-14">
+      <Button href={siteData.brand.githubAllHref} variant="secondary" external>
+        {siteData.projects.allGithubLabel}
+        <span class="sr-only"> (buka di tab baru)</span>
+      </Button>
+    </div>
+  </div>
+
+  <!-- Desktop cursor-following floating preview (320x220, sharp 0 radius) -->
+  <div
+    id="project-preview"
+    aria-hidden="true"
+    class="pointer-events-none fixed top-0 left-0 z-30 hidden h-[220px] w-[320px] overflow-hidden border border-ink bg-paper opacity-0 lg:block"
+  >
+    {withPreview.map((project) => (
+      <div
+        data-preview-item={project.index}
+        class="absolute inset-0 opacity-0 transition-opacity duration-200"
+      >
+        <img
+          src={project.image?.url}
+          alt=""
+          width="320"
+          height="220"
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover"
+        />
+      </div>
+    ))}
+  </div>
+</section>

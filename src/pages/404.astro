@@ -1,0 +1,23 @@
+---
+import Footer from "@/components/Footer.astro";
+import Navbar from "@/components/Navbar.astro";
+import Button from "@/components/ui/Button.astro";
+import Base from "@/layouts/Base.astro";
+---
+
+<Base title="Halaman tidak ditemukan — Dhafin Naufal Nazhif">
+  <Navbar />
+  <main id="main-content" tabindex="-1" class="pt-16 lg:pt-[72px]">
+    <div class="mx-auto max-w-[1600px] px-[var(--margin)] py-24 md:py-32">
+      <p class="type-label text-[var(--ink-60)]">404 / Tidak ditemukan</p>
+      <h1 class="type-h1 mt-4 max-w-[18ch] text-ink">Halaman yang Anda cari tidak ada</h1>
+      <p class="type-lead mt-6 max-w-[46ch] text-[var(--ink-60)]">
+        Alamatnya mungkin salah ketik, atau halaman sudah dipindahkan.
+      </p>
+      <div class="mt-10">
+        <Button href="/" variant="primary">Kembali ke beranda</Button>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>

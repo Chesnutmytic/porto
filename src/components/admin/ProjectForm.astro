@@ -1,0 +1,411 @@
+---
+import type { ProjectFormErrors, ProjectFormValues } from "@/lib/project-form";
+import { renderMarkdown } from "@/lib/markdown";
+
+interface Props {
+  action: string;
+  values: ProjectFormValues;
+  errors?: ProjectFormErrors;
+  submitLabel: string;
+  cancelHref?: string;
+  updatedAt?: string;
+}
+
+const {
+  action,
+  values,
+  errors = {},
+  submitLabel,
+  cancelHref = "/admin/projects",
+  updatedAt,
+} = Astro.props;
+
+const errorCount = Object.keys(errors).length;
+const fieldError = (key: keyof ProjectFormErrors): string | undefined => errors[key];
+const bodyHtml = renderMarkdown(values.body);
+const csrfToken = Astro.locals.csrfToken;
+---
+
+{errorCount > 0 && (
+  <p class="admin-alert" data-tone="error" role="alert">
+    Ada {errorCount} isian yang perlu diperbaiki sebelum disimpan.
+  </p>
+)}
+
+<form method="post" action={action} enctype="multipart/form-data" class="admin-form">
+  <input type="hidden" name="_csrf" value={csrfToken} />
+  <fieldset class="admin-fieldset">
+    <legend class="admin-fieldset-title">Identitas proyek</legend>
+
+    <div class="admin-grid">
+      <div class="field">
+        <label for="title">Judul</label>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          class="admin-input"
+          value={values.title}
+          maxlength="120"
+          required
+          aria-invalid={fieldError("title") ? "true" : undefined}
+        />
+        {fieldError("title") && <span class="error">{fieldError("title")}</span>}
+      </div>
+
+      <div class="admin-grid admin-grid--2">
+        <div class="field">
+          <label for="category">Kategori</label>
+          <input
+            id="category"
+            name="category"
+            type="text"
+            class="admin-input"
+            value={values.category}
+            maxlength="60"
+            placeholder="Web &amp; UI Design"
+            required
+            aria-invalid={fieldError("category") ? "true" : undefined}
+          />
+          {fieldError("category") && <span class="error">{fieldError("category")}</span>}
+        </div>
+
+        <div class="field">
+          <label for="year">Tahun</label>
+          <input
+            id="year"
+            name="year"
+            type="number"
+            class="admin-input tabular-nums"
+            value={values.year}
+            min="2000"
+            max="2100"
+            step="1"
+            inputmode="numeric"
+            required
+            aria-invalid={fieldError("year") ? "true" : undefined}
+          />
+          {fieldError("year") && <span class="error">{fieldError("year")}</span>}
+        </div>
+      </div>
+
+      <div class="admin-grid admin-grid--2">
+        <div class="field">
+          <label for="slug">Slug URL</label>
+          <input
+            id="slug"
+            name="slug"
+            type="text"
+            class="admin-input"
+            value={values.slug}
+            maxlength="72"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="otomatis-dari-judul"
+            aria-invalid={fieldError("slug") ? "true" : undefined}
+          />
+          <span class="hint">Kosongkan untuk dibuat otomatis. Halaman: /projects/slug.</span>
+          {fieldError("slug") && <span class="error">{fieldError("slug")}</span>}
+        </div>
+
+        <div class="field">
+          <label for="stack">Teknologi</label>
+          <input
+            id="stack"
+            name="stack"
+            type="text"
+            class="admin-input"
+            value={values.stack}
+            autocomplete="off"
+            placeholder="Laravel, PHP, MySQL"
+            required
+            aria-invalid={fieldError("stack") ? "true" : undefined}
+          />
+          <span class="hint">Pisahkan dengan koma, maksimal 6.</span>
+          {fieldError("stack") && <span class="error">{fieldError("stack")}</span>}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="summary">Ringkasan</label>
+        <textarea
+          id="summary"
+          name="summary"
+          class="admin-textarea"
+          rows="3"
+          maxlength="320"
+          required
+          aria-invalid={fieldError("summary") ? "true" : undefined}
+        >{values.summary}</textarea>
+        <span class="hint">Tampil di daftar proyek halaman utama. 30–320 karakter.</span>
+        {fieldError("summary") && <span class="error">{fieldError("summary")}</span>}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend class="admin-fieldset-title">Isi halaman</legend>
+
+    <div class="field">
+      <label id="body-label" for="body">
+        Tulisan
+      </label>
+
+      <div class="rich-editor" data-rich-editor>
+        <div
+          class="rich-toolbar"
+          role="toolbar"
+          aria-label="Format tulisan"
+          aria-controls="body-surface"
+        >
+          <button
+            type="button"
+            data-cmd="undo"
+            aria-label="Urungkan (Ctrl+Z)"
+            title="Urungkan (Ctrl+Z)"
+          >
+            ↶
+          </button>
+          <button
+            type="button"
+            data-cmd="redo"
+            aria-label="Ulangi (Ctrl+Y)"
+            title="Ulangi (Ctrl+Y)"
+          >
+            ↷
+          </button>
+          <span class="rich-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            data-cmd="h2"
+            aria-pressed="false"
+            aria-label="Heading 2 (judul bagian)"
+            title="Heading 2"
+          >
+            H2
+          </button>
+          <button
+            type="button"
+            data-cmd="h3"
+            aria-pressed="false"
+            aria-label="Heading 3 (subjudul)"
+            title="Heading 3"
+          >
+            H3
+          </button>
+          <button
+            type="button"
+            data-cmd="h4"
+            aria-pressed="false"
+            aria-label="Heading 4 (judul kecil)"
+            title="Heading 4"
+          >
+            H4
+          </button>
+          <button type="button" data-cmd="p" aria-label="Paragraf biasa" title="Paragraf biasa">
+            Teks
+          </button>
+          <span class="rich-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            data-cmd="bold"
+            aria-pressed="false"
+            aria-label="Tebal"
+            title="Tebal (Ctrl+B)"
+          >
+            <strong>B</strong>
+          </button>
+          <button
+            type="button"
+            data-cmd="italic"
+            aria-pressed="false"
+            aria-label="Miring"
+            title="Miring (Ctrl+I)"
+          >
+            <em>I</em>
+          </button>
+          <button
+            type="button"
+            data-cmd="inline-code"
+            aria-pressed="false"
+            aria-label="Kode inline"
+            title="Kode inline"
+          >
+            <code>&lt;/&gt;</code>
+          </button>
+          <span class="rich-sep" aria-hidden="true"></span>
+          <button type="button" data-cmd="ul" aria-pressed="false" title="Daftar poin">
+            Daftar
+          </button>
+          <button type="button" data-cmd="ol" aria-pressed="false" title="Daftar bernomor">
+            1. 2. 3.
+          </button>
+          <button type="button" data-cmd="quote" aria-pressed="false" title="Kutipan">
+            Kutipan
+          </button>
+          <button type="button" data-cmd="code-block" aria-pressed="false" title="Blok kode">
+            Blok kode
+          </button>
+          <button type="button" data-cmd="hr" title="Garis pemisah">
+            Garis
+          </button>
+          <span class="rich-sep" aria-hidden="true"></span>
+          <button type="button" data-cmd="link" title="Tambah atau ubah tautan (Ctrl+K)">
+            Tautan
+          </button>
+          <button type="button" data-cmd="image" title="Sisipkan gambar">
+            Gambar
+          </button>
+        </div>
+
+        <div
+          id="body-surface"
+          class="rich-surface prose-swiss"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          aria-labelledby="body-label"
+          aria-describedby="body-hint"
+          aria-invalid={fieldError("body") ? "true" : undefined}
+          tabindex="0"
+          set:html={bodyHtml}
+        />
+
+        <textarea
+          id="body"
+          name="body"
+          class="admin-textarea admin-textarea--body"
+          rows="18"
+          required
+          aria-invalid={fieldError("body") ? "true" : undefined}
+          aria-describedby="body-hint"
+        >{values.body}</textarea>
+
+        <input
+          type="file"
+          data-rich-file
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+          hidden
+          tabindex="-1"
+          aria-hidden="true"
+        />
+        <p class="rich-status" data-rich-status role="status" aria-live="polite"></p>
+      </div>
+
+      <span class="hint" id="body-hint">
+        Pilih teks lalu gunakan toolbar untuk format, tautan, atau kode. Ctrl+B/Ctrl+I untuk format
+        teks, Ctrl+K untuk tautan, dan Ctrl+Z/Ctrl+Y untuk undo/redo. Gambar dapat diunggah,
+        ditempel, atau diseret ke tulisan. Tanpa JavaScript, kolom ini berupa Markdown biasa.
+      </span>
+      {fieldError("body") && <span class="error">{fieldError("body")}</span>}
+    </div>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend class="admin-fieldset-title">Gambar utama</legend>
+
+    <div class="admin-image-preview">
+      {values.imageUrl ? (
+        <img src={values.imageUrl} alt="" width="220" height="140" loading="lazy" />
+      ) : (
+        <div class="placeholder">Belum ada gambar</div>
+      )}
+      <div class="field" style="flex: 1; min-width: 240px;">
+        <label for="imageFile">Unggah berkas</label>
+        <input
+          id="imageFile"
+          name="imageFile"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+          class="admin-input"
+        />
+        <span class="hint">Maksimal 4 MB. Disimpan otomatis sebagai WebP 1600px.</span>
+        <span class="hint">Mengunggah berkas baru akan menggantikan gambar saat disimpan.</span>
+      </div>
+    </div>
+
+    <div class="admin-grid admin-grid--2" style="margin-top: 18px;">
+      <div class="field">
+        <label for="imageUrl">Atau tautan gambar langsung</label>
+        <input
+          id="imageUrl"
+          name="imageUrl"
+          type="text"
+          class="admin-input"
+          value={values.imageUrl}
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="https://... atau /media/..."
+          aria-invalid={fieldError("imageUrl") ? "true" : undefined}
+        />
+        {fieldError("imageUrl") && <span class="error">{fieldError("imageUrl")}</span>}
+      </div>
+
+      <div class="field">
+        <label for="imageAlt">Teks alternatif gambar</label>
+        <input
+          id="imageAlt"
+          name="imageAlt"
+          type="text"
+          class="admin-input"
+          value={values.imageAlt}
+          maxlength="160"
+          placeholder="Ilustrasi tampilan ..."
+          aria-invalid={fieldError("imageAlt") ? "true" : undefined}
+        />
+        {fieldError("imageAlt") && <span class="error">{fieldError("imageAlt")}</span>}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="admin-fieldset">
+    <legend class="admin-fieldset-title">Publikasi</legend>
+
+    <div class="admin-grid admin-grid--2">
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status" class="admin-select">
+          <option value="published" selected={values.status === "published"}>
+            Terbit
+          </option>
+          <option value="draft" selected={values.status === "draft"}>
+            Draf
+          </option>
+        </select>
+        <span class="hint">Draf hanya terlihat di dashboard, tidak di halaman publik.</span>
+      </div>
+
+      <div class="field">
+        <label for="href">Tautan langsung proyek</label>
+        <input
+          id="href"
+          name="href"
+          type="text"
+          class="admin-input"
+          value={values.href}
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="https://github.com/... (opsional)"
+          aria-invalid={fieldError("href") ? "true" : undefined}
+        />
+        {fieldError("href") && <span class="error">{fieldError("href")}</span>}
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="admin-form-footer">
+    <p class="meta">{updatedAt ? `Terakhir diperbarui ${updatedAt}` : "Belum pernah disimpan"}</p>
+    <div class="admin-actions">
+      <a href={cancelHref} class="admin-btn admin-btn--quiet">
+        Batal
+      </a>
+      <button type="submit" class="admin-btn admin-btn--primary">
+        {submitLabel}
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  import "@/scripts/rich-editor";
+</script>

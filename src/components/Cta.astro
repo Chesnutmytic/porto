@@ -1,0 +1,132 @@
+---
+import IconArrowUpRight from "@/components/ui/IconArrowUpRight.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import { siteData } from "@/data/site";
+---
+
+<section
+  id="contact"
+  aria-labelledby="contact-heading"
+  data-theme="cobalt"
+  data-anim="cta-block"
+  class="relative z-20 flex min-h-[80svh] flex-col justify-between overflow-hidden bg-cobalt py-20 text-paper md:py-28 lg:py-36"
+>
+  <!-- Single Swiss geometric paper accent in the empty corner -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -right-20 -bottom-24 h-56 w-56 rounded-full border border-[var(--paper-line)] md:-right-28 md:-bottom-28 md:h-80 md:w-80 lg:h-[420px] lg:w-[420px]"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-[1600px] px-[var(--margin)]">
+    <SectionLabel
+      index={siteData.cta.sectionIndex}
+      label={siteData.cta.sectionLabel}
+      tone="cobalt"
+    />
+
+    <h2
+      id="contact-heading"
+      data-anim="cta-title"
+      class="type-display-xl mt-8 max-w-[14ch] text-paper lg:mt-10"
+    >
+      {siteData.cta.headlineLines.map((line) => (
+        <span class="block">{line}</span>
+      ))}
+    </h2>
+
+    <div class="mt-16 grid grid-cols-4 gap-x-[var(--gutter)] gap-y-12 border-t border-[var(--paper-line)] pt-10 md:grid-cols-8 lg:mt-24 lg:grid-cols-12 lg:pt-12">
+      <!-- Col 1-5: Brief description -->
+      <div class="col-span-4 md:col-span-4 lg:col-span-5">
+        <p class="type-lead max-w-[42ch] text-[var(--paper-90)]">{siteData.cta.description}</p>
+      </div>
+
+      <!-- Col 8-12: Email + Button + Ruled social list -->
+      <div class="col-span-4 md:col-span-4 lg:col-span-5 lg:col-start-8">
+        <div>
+          <a
+            href={`mailto:${siteData.brand.email}`}
+            data-magnetic="true"
+            class="type-h2 group relative inline-block pb-2 text-paper"
+          >
+            <span class="break-all">{siteData.brand.email}</span>
+            <span
+              aria-hidden="true"
+              class="absolute right-0 bottom-0 left-0 h-[1px] origin-left scale-x-100 bg-paper"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="absolute right-0 bottom-0 left-0 h-[2px] origin-left scale-x-0 bg-paper transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
+            ></span>
+          </a>
+        </div>
+
+        <div class="mt-8">
+          <button
+            type="button"
+            id="copy-email"
+            data-email={siteData.brand.email}
+            data-label={siteData.cta.buttonLabel}
+            data-copied-label={siteData.cta.buttonCopiedLabel}
+            class="inline-flex min-h-[52px] cursor-pointer items-center gap-3 border border-[var(--paper-line)] px-7 py-4 text-[15px] font-medium text-paper transition-colors duration-300 hover:border-paper hover:bg-paper hover:text-ink"
+          >
+            <span data-copy-text>{siteData.cta.buttonLabel}</span>
+          </button>
+          <p id="copy-email-status" class="sr-only" role="status"></p>
+        </div>
+
+        <ul class="mt-12 border-t border-[var(--paper-line)]">
+          {siteData.cta.socials.map((social) => (
+            <li class="border-b border-[var(--paper-line)]">
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex min-h-[52px] items-center justify-between gap-4 py-3 text-paper transition-colors duration-200"
+              >
+                <span class="type-label text-[var(--paper-90)]">
+                  {social.label}
+                </span>
+                <span class="flex items-center gap-3 text-[15px] font-medium">
+                  <span class="underline-offset-4 group-hover:underline">{social.handle}</span>
+                  <IconArrowUpRight
+                    size={18}
+                    class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copyEmailButton = document.getElementById("copy-email");
+
+  if (copyEmailButton instanceof HTMLButtonElement) {
+    const label = copyEmailButton.querySelector<HTMLElement>("[data-copy-text]");
+    const status = document.getElementById("copy-email-status");
+    let resetTimer = 0;
+
+    copyEmailButton.addEventListener("click", async () => {
+      const email = copyEmailButton.dataset.email ?? "";
+      const defaultLabel = copyEmailButton.dataset.label ?? "";
+      const copiedLabel = copyEmailButton.dataset.copiedLabel ?? "";
+
+      try {
+        await navigator.clipboard.writeText(email);
+        if (label) label.textContent = copiedLabel;
+        if (status) status.textContent = "Alamat email disalin ke papan klip.";
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          if (label) label.textContent = defaultLabel;
+          if (status) status.textContent = "";
+        }, 2600);
+      } catch {
+        window.location.href = `mailto:${email}`;
+      }
+    });
+  }
+</script>

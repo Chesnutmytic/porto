@@ -1,0 +1,159 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { deleteProject, listProjects } from "@/lib/projects-store";
+import { deleteMediaIfUnused } from "@/lib/uploads";
+
+const { request, url, locals } = Astro;
+const csrfToken = locals.csrfToken;
+
+if (request.method === "POST") {
+  const form = await request.formData();
+  const action = String(form.get("_action") ?? "");
+  const id = String(form.get("id") ?? "");
+
+  if (action === "delete" && id) {
+    const removed = await deleteProject(id);
+    if (removed) {
+      const remaining = await listProjects({ includeDrafts: true });
+      const urlsInUse = remaining
+        .map((project) => project.image?.url)
+        .filter((value): value is string => Boolean(value));
+
+      if (removed.image) {
+        await deleteMediaIfUnused(removed.image.url, urlsInUse);
+      }
+    }
+    return Astro.redirect("/admin/projects?deleted=1", 303);
+  }
+
+  Astro.response.status = 400;
+}
+
+const projects = await listProjects({ includeDrafts: true });
+const publishedCount = projects.filter((project) => project.status === "published").length;
+const justDeleted = url.searchParams.get("deleted") === "1";
+const justSaved = url.searchParams.get("saved") === "1";
+
+const shortDate = (iso: string): string => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+};
+---
+
+<AdminLayout title="Kelola proyek" active="projects">
+  <p class="admin-kicker">Konten</p>
+  <h1 class="admin-title">Kelola proyek</h1>
+  <p class="admin-lede">
+    Setiap proyek yang berstatus terbit akan muncul di bagian Proyek pada halaman utama dan
+    memiliki halaman rinciannya sendiri.
+  </p>
+
+  {
+    justDeleted && (
+      <p class="admin-alert" data-tone="success" role="status">
+        Proyek dihapus. Berkas gambar ikut dibersihkan bila tidak dipakai proyek lain.
+      </p>
+    )
+  }
+  {
+    justSaved && (
+      <p class="admin-alert" role="status">
+        Perubahan tersimpan.
+      </p>
+    )
+  }
+
+  <div class="admin-toolbar">
+    <p class="admin-count">
+      {publishedCount} terbit / {projects.length} total
+    </p>
+    <div class="admin-actions">
+      <a href="/admin/projects/new" class="admin-btn admin-btn--primary">Proyek baru</a>
+    </div>
+  </div>
+
+  {
+    projects.length === 0 ? (
+      <div class="admin-empty">
+        <p>Belum ada proyek. Mulai dengan menambahkan proyek pertama.</p>
+      </div>
+    ) : (
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <caption class="sr-only">Daftar proyek portofolio</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Judul</th>
+              <th scope="col">Kategori</th>
+              <th scope="col">Tahun</th>
+              <th scope="col">Status</th>
+              <th scope="col">Diperbarui</th>
+              <th scope="col">
+                <span class="sr-only">Aksi</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {projects.map((project, position) => (
+              <tr>
+                <td class="cell-index">{String(position + 1).padStart(2, "0")}</td>
+                <td>
+                  <span class="cell-title">{project.title}</span>
+                  <span class="cell-slug">/projects/{project.slug}</span>
+                </td>
+                <td>{project.category}</td>
+                <td class="tabular-nums">{project.year}</td>
+                <td>
+                  <span class="admin-badge" data-status={project.status}>
+                    {project.status === "published" ? "Terbit" : "Draf"}
+                  </span>
+                </td>
+                <td class="tabular-nums cell-date">{shortDate(project.updatedAt)}</td>
+                <td class="cell-actions">
+                  <a
+                    href={`/admin/projects/${project.id}`}
+                    class="admin-btn admin-btn--quiet admin-btn--small"
+                  >
+                    Sunting
+                  </a>
+                  <a
+                    href={`/projects/${project.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="admin-btn admin-btn--quiet admin-btn--small"
+                  >
+                    Lihat
+                  </a>
+                  <form method="post" action="/admin/projects" data-confirm="Hapus proyek ini secara permanen?">
+                    <input type="hidden" name="_csrf" value={csrfToken} />
+                    <input type="hidden" name="_action" value="delete" />
+                    <input type="hidden" name="id" value={project.id} />
+                    <button type="submit" class="admin-btn admin-btn--quiet admin-btn--small admin-btn--danger">
+                      Hapus
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+
+  <script>
+    document.querySelectorAll<HTMLFormElement>("form[data-confirm]").forEach((form) => {
+      form.addEventListener("submit", (event) => {
+        const message = form.dataset.confirm ?? "Lanjutkan?";
+        if (!window.confirm(message)) event.preventDefault();
+      });
+    });
+  </script>
+</AdminLayout>

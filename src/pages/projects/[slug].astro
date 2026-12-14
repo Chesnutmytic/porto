@@ -1,0 +1,170 @@
+---
+import Footer from "@/components/Footer.astro";
+import Navbar from "@/components/Navbar.astro";
+import Button from "@/components/ui/Button.astro";
+import IconArrowUpRight from "@/components/ui/IconArrowUpRight.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import Base from "@/layouts/Base.astro";
+import { siteData } from "@/data/site";
+import { formatIndonesianDate, readingTimeMinutes, renderMarkdown } from "@/lib/markdown";
+import { getProjectBySlug, listProjects, type Project } from "@/lib/projects-store";
+
+const { slug } = Astro.params;
+const project = slug ? await getProjectBySlug(slug) : null;
+const visible = project !== null && project.status === "published";
+
+if (!visible) {
+  Astro.response.status = 404;
+}
+
+const published: Project[] = await listProjects();
+const position = project ? published.findIndex((item) => item.id === project.id) : -1;
+const previous = position > 0 ? published[position - 1] : null;
+const next = position >= 0 && position < published.length - 1 ? published[position + 1] : null;
+
+const bodyHtml = visible && project ? renderMarkdown(project.body) : "";
+const readMinutes = visible && project ? readingTimeMinutes(project.body) : 0;
+const pageTitle = visible && project ? `${project.title} — ${siteData.brand.name}` : "Proyek tidak ditemukan";
+const pageDescription = visible && project ? project.summary : siteData.seo.description;
+---
+
+<Base title={pageTitle} description={pageDescription}>
+  <Navbar />
+
+  <main id="main-content" tabindex="-1" class="pt-16 lg:pt-[72px]">
+    {
+      visible && project ? (
+        <article aria-labelledby="project-title" class="pb-[var(--section-space)]">
+          <div class="mx-auto max-w-[1600px] px-[var(--margin)]">
+            <div class="rule-ink-t flex flex-wrap items-center justify-between gap-4 pt-6">
+              <SectionLabel index={siteData.projects.sectionIndex} label="Proyek" />
+              <a
+                href="/#projects"
+                class="type-label inline-flex min-h-[44px] items-center text-ink hover:text-cobalt"
+              >
+                ← Semua proyek
+              </a>
+            </div>
+
+            <header class="mt-10 max-w-[46rem] md:mt-14">
+              <p class="type-label flex flex-wrap items-center gap-x-3 gap-y-1 text-cobalt">
+                <span>{project.category}</span>
+                <span aria-hidden="true">·</span>
+                <span class="text-[var(--ink-60)] tabular-nums">{project.year}</span>
+                <span aria-hidden="true">·</span>
+                <span class="text-[var(--ink-60)] normal-case">Baca {readMinutes} menit</span>
+              </p>
+
+              <h1 id="project-title" class="type-h1 mt-4 text-ink">{project.title}</h1>
+
+              <p class="type-lead mt-6 max-w-[54ch] text-[var(--ink-60)]">{project.summary}</p>
+            </header>
+
+            <dl class="mt-10 grid grid-cols-2 gap-x-[var(--gutter)] gap-y-6 border-t border-[var(--color-ink)] pt-6 md:grid-cols-4 md:mt-14">
+              <div>
+                <dt class="type-label text-[var(--ink-60)]">Kategori</dt>
+                <dd class="type-body mt-1.5 text-ink">{project.category}</dd>
+              </div>
+              <div>
+                <dt class="type-label text-[var(--ink-60)]">Teknologi</dt>
+                <dd class="type-body mt-1.5 text-ink">{project.stack.join(", ")}</dd>
+              </div>
+              <div>
+                <dt class="type-label text-[var(--ink-60)]">Tahun</dt>
+                <dd class="type-body mt-1.5 text-ink tabular-nums">{project.year}</dd>
+              </div>
+              <div>
+                <dt class="type-label text-[var(--ink-60)]">Diperbarui</dt>
+                <dd class="type-body mt-1.5 text-ink">{formatIndonesianDate(project.updatedAt)}</dd>
+              </div>
+            </dl>
+
+            {
+              project.image && (
+                <figure class="mt-10 md:mt-14">
+                  <div class="aspect-[16/10] w-full overflow-hidden border border-[var(--line)] bg-paper md:aspect-[2/1]">
+                    <img
+                      src={project.image.url}
+                      alt={project.image.alt}
+                      width="1600"
+                      height="800"
+                      decoding="async"
+                      class="h-full w-full object-cover"
+                    />
+                  </div>
+                  <figcaption class="type-label mt-3 text-[var(--ink-60)]">
+                    {project.image.alt}
+                  </figcaption>
+                </figure>
+              )
+            }
+
+            <div class="mt-12 md:mt-16">
+              <div class="prose-swiss" set:html={bodyHtml} />
+            </div>
+
+            {
+              project.href && (
+                <div class="mt-12">
+                  <Button href={project.href} variant="secondary" external>
+                    Buka tautan proyek
+                    <span class="sr-only"> (buka di tab baru)</span>
+                  </Button>
+                </div>
+              )
+            }
+
+            <nav
+              aria-label="Proyek lain"
+              class="mt-16 grid gap-px border-t border-[var(--color-ink)] pt-6 md:mt-20 md:grid-cols-2 md:gap-10"
+            >
+              {previous ? (
+                <a href={`/projects/${previous.slug}`} class="group block py-4">
+                  <span class="type-label text-[var(--ink-60)]">← Proyek sebelumnya</span>
+                  <span class="type-h2 mt-2 flex items-start gap-3 text-ink transition-colors group-hover:text-cobalt">
+                    {previous.title}
+                  </span>
+                </a>
+              ) : (
+                <span aria-hidden="true"></span>
+              )}
+              {next ? (
+                <a
+                  href={`/projects/${next.slug}`}
+                  class="group block py-4 md:text-right"
+                >
+                  <span class="type-label text-[var(--ink-60)]">Proyek berikutnya →</span>
+                  <span class="type-h2 mt-2 flex items-start gap-3 text-ink transition-colors group-hover:text-cobalt md:justify-end">
+                    {next.title}
+                  </span>
+                </a>
+              ) : (
+                <span aria-hidden="true"></span>
+              )}
+            </nav>
+          </div>
+        </article>
+      ) : (
+        <div class="mx-auto max-w-[1600px] px-[var(--margin)] py-24 md:py-32">
+          <p class="type-label text-[var(--ink-60)]">404 / Proyek</p>
+          <h1 class="type-h1 mt-4 max-w-[16ch] text-ink">Proyek tidak ditemukan</h1>
+          <p class="type-lead mt-6 max-w-[46ch] text-[var(--ink-60)]">
+            Halaman ini mungkin sudah dipindahkan atau belum diterbitkan.
+          </p>
+          <div class="mt-10 flex flex-wrap gap-4">
+            <Button href="/#projects" variant="primary">Lihat daftar proyek</Button>
+            <a
+              href="/"
+              class="inline-flex min-h-[52px] items-center gap-2 border border-ink px-7 text-[15px] font-medium text-ink hover:bg-ink hover:text-paper"
+            >
+              Kembali ke beranda
+              <IconArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </main>
+
+  <Footer />
+</Base>

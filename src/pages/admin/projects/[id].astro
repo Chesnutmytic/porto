@@ -1,0 +1,150 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import ProjectForm from "@/components/admin/ProjectForm.astro";
+import { parseProjectForm, toProjectInput, valuesFromProject } from "@/lib/project-form";
+import { deleteProject, getProjectById, listProjects, updateProject } from "@/lib/projects-store";
+import { deleteMediaIfUnused, saveUploadedImage } from "@/lib/uploads";
+import { formatIndonesianDate } from "@/lib/markdown";
+
+const { request, params, url, locals } = Astro;
+const csrfToken = locals.csrfToken;
+const id = params.id ?? "";
+let project = await getProjectById(id);
+
+if (!project) {
+  Astro.response.status = 404;
+}
+
+let values = project ? valuesFromProject(project) : null;
+let errors: Record<string, string> = {};
+
+if (project && request.method === "POST") {
+  const form = await request.formData();
+  const action = String(form.get("_action") ?? "");
+
+  if (action === "delete") {
+    const removed = await deleteProject(project.id);
+    if (removed) {
+      const remaining = await listProjects({ includeDrafts: true });
+      const urlsInUse = remaining
+        .map((item) => item.image?.url)
+        .filter((value): value is string => Boolean(value));
+      if (removed.image) await deleteMediaIfUnused(removed.image.url, urlsInUse);
+    }
+    return Astro.redirect("/admin/projects?deleted=1", 303);
+  }
+
+  const parsed = parseProjectForm(form);
+  let imageUrl = parsed.values.imageUrl;
+  let uploadError = "";
+
+  if (parsed.imageFile) {
+    const upload = await saveUploadedImage(parsed.imageFile);
+    if (upload.ok) {
+      imageUrl = upload.url;
+    } else {
+      uploadError = upload.error;
+    }
+  }
+
+  values = {
+    ...parsed.values,
+    imageUrl,
+    imageAlt:
+      parsed.values.imageAlt ||
+      (imageUrl ? `Ilustrasi tampilan ${parsed.values.title}` : ""),
+  };
+  errors = uploadError ? { ...parsed.errors, imageUrl: uploadError } : { ...parsed.errors };
+
+  if (Object.keys(errors).length === 0) {
+    const updated = await updateProject(project.id, toProjectInput(values, parsed.stackList, imageUrl));
+    if (updated) {
+      const previousImage = project.image?.url;
+      if (previousImage && previousImage !== imageUrl) {
+        const all = await listProjects({ includeDrafts: true });
+        const urlsInUse = all
+          .map((item) => item.image?.url)
+          .filter((value): value is string => Boolean(value));
+        await deleteMediaIfUnused(previousImage, urlsInUse);
+      }
+      return Astro.redirect(`/admin/projects/${project.id}?saved=1`, 303);
+    }
+    errors = { ...errors, title: "Proyek tidak ditemukan saat menyimpan. Muat ulang halaman." };
+  }
+
+  Astro.response.status = 400;
+}
+
+const saved = url.searchParams.get("saved") === "1";
+const updatedLabel = project
+  ? `${formatIndonesianDate(project.updatedAt)} · dibuat ${formatIndonesianDate(project.createdAt)}`
+  : "";
+---
+
+{
+  project && values ? (
+    <AdminLayout title={project.title} active="projects">
+      <p class="admin-kicker">Sunting proyek · {project.status === "published" ? "Terbit" : "Draf"}</p>
+      <h1 class="admin-title">{project.title}</h1>
+      <p class="admin-lede">
+        Perubahan langsung tampil di halaman publik setelah disimpan. URL halaman:{" "}
+        <a
+          class="admin-link"
+          href={`/projects/${project.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          /projects/{project.slug}
+        </a>
+      </p>
+
+      {saved && (
+        <p class="admin-alert" role="status">
+          Perubahan tersimpan.
+        </p>
+      )}
+
+      <ProjectForm
+        action={`/admin/projects/${project.id}`}
+        values={values}
+        errors={errors}
+        submitLabel="Simpan perubahan"
+        updatedAt={updatedLabel}
+      />
+
+      <form
+        method="post"
+        action={`/admin/projects/${project.id}`}
+        class="admin-form"
+        data-confirm={`Hapus "${project.title}" secara permanen? Tindakan ini tidak bisa dibatalkan.`}
+      >
+        <input type="hidden" name="_csrf" value={csrfToken} />
+        <input type="hidden" name="_action" value="delete" />
+        <div class="admin-form-footer">
+          <p class="meta">Menghapus proyek juga menghapus halamannya.</p>
+          <div class="admin-actions">
+            <button type="submit" class="admin-btn admin-btn--danger">Hapus proyek</button>
+          </div>
+        </div>
+      </form>
+
+      <script>
+        document.querySelectorAll<HTMLFormElement>("form[data-confirm]").forEach((form) => {
+          form.addEventListener("submit", (event) => {
+            const message = form.dataset.confirm ?? "Lanjutkan?";
+            if (!window.confirm(message)) event.preventDefault();
+          });
+        });
+      </script>
+    </AdminLayout>
+  ) : (
+    <AdminLayout title="Proyek tidak ditemukan" active="projects">
+      <p class="admin-kicker">404</p>
+      <h1 class="admin-title">Proyek tidak ditemukan</h1>
+      <p class="admin-lede">Proyek mungkin sudah dihapus atau tautannya salah.</p>
+      <div class="admin-actions" style="margin-top: 24px;">
+        <a href="/admin/projects" class="admin-btn admin-btn--primary">Kembali ke daftar</a>
+      </div>
+    </AdminLayout>
+  )
+}
