@@ -15,7 +15,8 @@ import {
 const { request, url, cookies, clientAddress, locals } = Astro;
 
 const rawNext = url.searchParams.get("next") ?? "";
-const next = rawNext.startsWith("/admin") && !rawNext.startsWith("//") ? rawNext : "/admin/projects";
+const next =
+  rawNext.startsWith("/admin") && !rawNext.startsWith("//") ? rawNext : "/admin/projects";
 
 const authReady = isAuthConfigured();
 let errorMessage = authReady
@@ -100,15 +101,17 @@ const csrfToken = locals.csrfToken;
     Halaman ini dipakai untuk menambah, menyunting, dan menerbitkan proyek di portofolio.
   </p>
 
-  {
-    errorMessage && (
-      <p class="admin-alert" data-tone="error" role="alert">
-        {errorMessage}
-      </p>
-    )
-  }
+  {errorMessage && (
+    <p class="admin-alert" data-tone="error" role="alert">
+      {errorMessage}
+    </p>
+  )}
 
-  <form method="post" action={`/admin/login?next=${encodeURIComponent(next)}`} class="admin-form login-card">
+  <form
+    method="post"
+    action={`/admin/login?next=${encodeURIComponent(next)}`}
+    class="admin-form login-card"
+  >
     <input type="hidden" name="_csrf" value={csrfToken} />
 
     <div class="field">

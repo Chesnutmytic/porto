@@ -45,37 +45,36 @@ const csrfToken = Astro.locals.csrfToken;
           </a>
 
           <nav class="admin-nav" aria-label="Navigasi dashboard">
-            {
-              session && (
-                <a
-                  href="/admin/projects"
-                  aria-current={active === "projects" ? "page" : undefined}
-                >
-                  Kelola proyek
-                </a>
-              )
-            }
+            {session && (
+              <a href="/admin/projects" aria-current={active === "projects" ? "page" : undefined}>
+                Kelola proyek
+              </a>
+            )}
             <a href="/" target="_blank" rel="noopener noreferrer">
               Lihat situs
             </a>
-            {
-              session && (
-                <form method="post" action="/admin/logout">
-                  <input type="hidden" name="_csrf" value={csrfToken} />
-                  <button type="submit">Keluar</button>
-                </form>
-              )
-            }
+            {session && (
+              <form method="post" action="/admin/logout">
+                <input type="hidden" name="_csrf" value={csrfToken} />
+                <button type="submit">Keluar</button>
+              </form>
+            )}
           </nav>
         </div>
       </header>
 
-      <main id="admin-main" class={`admin-main ${narrow ? "admin-main--narrow" : ""}`} tabindex="-1">
+      <main
+        id="admin-main"
+        class={`admin-main ${narrow ? "admin-main--narrow" : ""}`}
+        tabindex="-1"
+      >
         <slot />
       </main>
 
       <footer class="admin-footer">
-        {session ? `Masuk sebagai ${username} · Mode pemeliharaan konten proyek` : "Akses terbatas · Dashboard konten proyek"}
+        {session
+          ? `Masuk sebagai ${username} · Mode pemeliharaan konten proyek`
+          : "Akses terbatas · Dashboard konten proyek"}
       </footer>
     </div>
   </body>

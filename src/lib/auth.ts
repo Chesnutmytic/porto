@@ -89,8 +89,7 @@ function sign(payload: string, secret: string): string {
 }
 
 export type CredentialCheck =
-  | { ok: true; username: string }
-  | { ok: false; reason: "invalid" | "misconfigured" };
+  { ok: true; username: string } | { ok: false; reason: "invalid" | "misconfigured" };
 
 export function verifyCredentials(username: string, password: string): CredentialCheck {
   const expectedUser = getAdminUsername();

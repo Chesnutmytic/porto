@@ -135,9 +135,7 @@ async function ensureSeeded(): Promise<void> {
 async function resolveUniqueSlug(base: string, ignoreId?: string): Promise<string> {
   const db = await getDb();
   const res = await db.execute({
-    sql: ignoreId
-      ? `SELECT slug FROM projects WHERE id != ?`
-      : `SELECT slug FROM projects`,
+    sql: ignoreId ? `SELECT slug FROM projects WHERE id != ?` : `SELECT slug FROM projects`,
     args: ignoreId ? [ignoreId] : [],
   });
   const taken = new Set(res.rows.map((row) => String(row.slug)));

@@ -143,6 +143,4 @@ if (existsSync(uploadsDir)) {
   }
 }
 
-console.log(
-  `Migrasi ke Turso selesai: ${migratedProjects} proyek, ${migratedMedia} berkas media.`,
-);
+console.log(`Migrasi ke Turso selesai: ${migratedProjects} proyek, ${migratedMedia} berkas media.`);

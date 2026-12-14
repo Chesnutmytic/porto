@@ -51,13 +51,15 @@ if (project && request.method === "POST") {
     ...parsed.values,
     imageUrl,
     imageAlt:
-      parsed.values.imageAlt ||
-      (imageUrl ? `Ilustrasi tampilan ${parsed.values.title}` : ""),
+      parsed.values.imageAlt || (imageUrl ? `Ilustrasi tampilan ${parsed.values.title}` : ""),
   };
   errors = uploadError ? { ...parsed.errors, imageUrl: uploadError } : { ...parsed.errors };
 
   if (Object.keys(errors).length === 0) {
-    const updated = await updateProject(project.id, toProjectInput(values, parsed.stackList, imageUrl));
+    const updated = await updateProject(
+      project.id,
+      toProjectInput(values, parsed.stackList, imageUrl),
+    );
     if (updated) {
       const previousImage = project.image?.url;
       if (previousImage && previousImage !== imageUrl) {
@@ -81,70 +83,74 @@ const updatedLabel = project
   : "";
 ---
 
-{
-  project && values ? (
-    <AdminLayout title={project.title} active="projects">
-      <p class="admin-kicker">Sunting proyek · {project.status === "published" ? "Terbit" : "Draf"}</p>
-      <h1 class="admin-title">{project.title}</h1>
-      <p class="admin-lede">
-        Perubahan langsung tampil di halaman publik setelah disimpan. URL halaman:{" "}
-        <a
-          class="admin-link"
-          href={`/projects/${project.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          /projects/{project.slug}
-        </a>
-      </p>
-
-      {saved && (
-        <p class="admin-alert" role="status">
-          Perubahan tersimpan.
-        </p>
-      )}
-
-      <ProjectForm
-        action={`/admin/projects/${project.id}`}
-        values={values}
-        errors={errors}
-        submitLabel="Simpan perubahan"
-        updatedAt={updatedLabel}
-      />
-
-      <form
-        method="post"
-        action={`/admin/projects/${project.id}`}
-        class="admin-form"
-        data-confirm={`Hapus "${project.title}" secara permanen? Tindakan ini tidak bisa dibatalkan.`}
+{project && values ? (
+  <AdminLayout title={project.title} active="projects">
+    <p class="admin-kicker">
+      Sunting proyek · {project.status === "published" ? "Terbit" : "Draf"}
+    </p>
+    <h1 class="admin-title">{project.title}</h1>
+    <p class="admin-lede">
+      Perubahan langsung tampil di halaman publik setelah disimpan. URL halaman:{" "}
+      <a
+        class="admin-link"
+        href={`/projects/${project.slug}`}
+        target="_blank"
+        rel="noopener noreferrer"
       >
-        <input type="hidden" name="_csrf" value={csrfToken} />
-        <input type="hidden" name="_action" value="delete" />
-        <div class="admin-form-footer">
-          <p class="meta">Menghapus proyek juga menghapus halamannya.</p>
-          <div class="admin-actions">
-            <button type="submit" class="admin-btn admin-btn--danger">Hapus proyek</button>
-          </div>
-        </div>
-      </form>
+        /projects/{project.slug}
+      </a>
+    </p>
 
-      <script>
-        document.querySelectorAll<HTMLFormElement>("form[data-confirm]").forEach((form) => {
-          form.addEventListener("submit", (event) => {
-            const message = form.dataset.confirm ?? "Lanjutkan?";
-            if (!window.confirm(message)) event.preventDefault();
-          });
-        });
-      </script>
-    </AdminLayout>
-  ) : (
-    <AdminLayout title="Proyek tidak ditemukan" active="projects">
-      <p class="admin-kicker">404</p>
-      <h1 class="admin-title">Proyek tidak ditemukan</h1>
-      <p class="admin-lede">Proyek mungkin sudah dihapus atau tautannya salah.</p>
-      <div class="admin-actions" style="margin-top: 24px;">
-        <a href="/admin/projects" class="admin-btn admin-btn--primary">Kembali ke daftar</a>
+    {saved && (
+      <p class="admin-alert" role="status">
+        Perubahan tersimpan.
+      </p>
+    )}
+
+    <ProjectForm
+      action={`/admin/projects/${project.id}`}
+      values={values}
+      errors={errors}
+      submitLabel="Simpan perubahan"
+      updatedAt={updatedLabel}
+    />
+
+    <form
+      method="post"
+      action={`/admin/projects/${project.id}`}
+      class="admin-form"
+      data-confirm={`Hapus "${project.title}" secara permanen? Tindakan ini tidak bisa dibatalkan.`}
+    >
+      <input type="hidden" name="_csrf" value={csrfToken} />
+      <input type="hidden" name="_action" value="delete" />
+      <div class="admin-form-footer">
+        <p class="meta">Menghapus proyek juga menghapus halamannya.</p>
+        <div class="admin-actions">
+          <button type="submit" class="admin-btn admin-btn--danger">
+            Hapus proyek
+          </button>
+        </div>
       </div>
-    </AdminLayout>
-  )
-}
+    </form>
+
+    <script>
+      document.querySelectorAll<HTMLFormElement>("form[data-confirm]").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+          const message = form.dataset.confirm ?? "Lanjutkan?";
+          if (!window.confirm(message)) event.preventDefault();
+        });
+      });
+    </script>
+  </AdminLayout>
+) : (
+  <AdminLayout title="Proyek tidak ditemukan" active="projects">
+    <p class="admin-kicker">404</p>
+    <h1 class="admin-title">Proyek tidak ditemukan</h1>
+    <p class="admin-lede">Proyek mungkin sudah dihapus atau tautannya salah.</p>
+    <div class="admin-actions" style="margin-top: 24px;">
+      <a href="/admin/projects" class="admin-btn admin-btn--primary">
+        Kembali ke daftar
+      </a>
+    </div>
+  </AdminLayout>
+)}

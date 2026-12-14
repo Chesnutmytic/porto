@@ -214,12 +214,11 @@ export const siteData: SiteData = {
         label: "Discord",
         handle: "iawnh9",
         href: "https://discord.com/users/513258855418036224",
-      }
+      },
     ],
   },
   footer: {
-    summary:
-      "Portofolio analis sistem dan pengembangan web oleh Dhafin Naufal Nazhif.",
+    summary: "Portofolio analis sistem dan pengembangan web oleh Dhafin Naufal Nazhif.",
     navHeading: "Navigasi",
     socialHeading: "Tautan",
     backToTopLabel: "Kembali ke atas",
@@ -246,7 +245,7 @@ export const siteData: SiteData = {
         label: "Discord",
         handle: "iawnh9",
         href: "https://discord.com/users/513258855418036224",
-      }
+      },
     ],
   },
 };

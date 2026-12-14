@@ -5,13 +5,7 @@ import sharp from "sharp";
 import { getDb } from "@/lib/db";
 
 const MAX_BYTES = 4 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "image/gif",
-]);
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
 
 const CONTENT_TYPES: Record<string, string> = {
   ".webp": "image/webp",
@@ -51,7 +45,10 @@ export async function saveUploadedImage(file: File): Promise<UploadResult> {
       .webp({ quality: 82 })
       .toBuffer();
   } catch {
-    return { ok: false, error: "Gambar tidak bisa diproses. Pastikan berkasnya gambar yang valid." };
+    return {
+      ok: false,
+      error: "Gambar tidak bisa diproses. Pastikan berkasnya gambar yang valid.",
+    };
   }
 
   const name = `${Date.now().toString(36)}-${randomUUID().slice(0, 8)}.webp`;
@@ -81,11 +78,7 @@ export async function getMediaFile(
   if (row) {
     const raw = row.data;
     const bytes =
-      raw instanceof Uint8Array
-        ? raw
-        : raw instanceof ArrayBuffer
-          ? new Uint8Array(raw)
-          : null;
+      raw instanceof Uint8Array ? raw : raw instanceof ArrayBuffer ? new Uint8Array(raw) : null;
     if (bytes) {
       return { data: bytes, contentType: String(row.content_type || "image/webp") };
     }

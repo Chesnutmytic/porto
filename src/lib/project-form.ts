@@ -91,7 +91,11 @@ export function parseProjectForm(form: FormData): ParsedProjectForm {
 
   if (values.body.length < 40) errors.body = "Isi proyek minimal 40 karakter.";
 
-  if (values.imageUrl && !isManagedMedia(values.imageUrl) && !/^https?:\/\//i.test(values.imageUrl)) {
+  if (
+    values.imageUrl &&
+    !isManagedMedia(values.imageUrl) &&
+    !/^https?:\/\//i.test(values.imageUrl)
+  ) {
     errors.imageUrl = "URL gambar harus diawali https:// atau berupa berkas unggahan.";
   }
 

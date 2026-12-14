@@ -53,11 +53,16 @@ function inline(text: string): string {
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
 
+  // eslint-disable-next-line no-control-regex
   out = out.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => codes[Number(index)] ?? "");
   return out;
 }
 
-type Block = { type: "code" | "heading" | "list" | "quote" | "rule" | "para"; lines: string[]; level?: number };
+type Block = {
+  type: "code" | "heading" | "list" | "quote" | "rule" | "para";
+  lines: string[];
+  level?: number;
+};
 
 function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");

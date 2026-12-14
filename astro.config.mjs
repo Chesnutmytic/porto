@@ -3,7 +3,11 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import vercel from "@astrojs/vercel";
 
-const toHostname = (raw) => raw.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+const toHostname = (raw) =>
+  raw
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/.*$/, "");
 
 const dynamicHosts = [
   process.env.VERCEL_URL,
@@ -15,13 +19,21 @@ const dynamicHosts = [
   .filter(Boolean)
   .map((hostname) => ({ hostname }));
 
+const rawSiteUrl =
+  process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+const site = rawSiteUrl
+  ? /^https?:\/\//i.test(rawSiteUrl)
+    ? rawSiteUrl
+    : `https://${rawSiteUrl}`
+  : "https://example.com";
+
 export default defineConfig({
   // Halaman portofolio butuh konten proyek yang bisa berubah dari dashboard,
   // jadi rendering dilakukan on-demand di Vercel Serverless Function.
   output: "server",
   adapter: vercel(),
-  // TODO: ganti dengan domain produksi — dipakai untuk canonical, og:url, dan og:image.
-  site: "https://example.com",
+  // Otomatis memakai domain Vercel saat build, atau isi SITE_URL / fallback ke domain produksi.
+  site,
   security: {
     allowedDomains: [{ hostname: "localhost" }, { hostname: "127.0.0.1" }, ...dynamicHosts],
   },

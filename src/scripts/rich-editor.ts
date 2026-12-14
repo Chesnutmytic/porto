@@ -94,14 +94,14 @@ function inlineNode(node: Node): string {
     }
     case "A": {
       const href = node.getAttribute("href") ?? "";
-      const label = inlineChildren(node).replace(/[\[\]]/g, "");
+      const label = inlineChildren(node).replace(/[[\]]/g, "");
       if (!label.trim() || !isSafeLink(href)) return label;
       return `[${label}](${encodeUrl(href)})`;
     }
     case "IMG": {
       const src = node.getAttribute("src") ?? "";
       if (!isSafeImage(src)) return "";
-      const alt = (node.getAttribute("alt") ?? "").replace(/[\[\]\n]/g, " ").trim();
+      const alt = (node.getAttribute("alt") ?? "").replace(/[[\]\n]/g, " ").trim();
       return `![${alt}](${encodeUrl(src)})`;
     }
     default:
@@ -348,7 +348,7 @@ function initEditor(root: HTMLElement): void {
   const editLink = (): void => {
     const existing = closest("a");
     const answer = window.prompt(
-      "Alamat tautan (https://â€¦ atau /halaman). Kosongkan untuk menghapus tautan.",
+      "Alamat tautan (https://… atau /halaman). Kosongkan untuk menghapus tautan.",
       existing?.getAttribute("href") ?? "https://",
     );
     if (answer === null) return;
@@ -412,7 +412,7 @@ function initEditor(root: HTMLElement): void {
       setStatus("Berkas harus berupa gambar.", true);
       return;
     }
-    setStatus("Mengunggah gambarâ€¦");
+    setStatus("Mengunggah gambar…");
     const result = await uploadImage(file);
     if ("error" in result) {
       setStatus(result.error, true);
@@ -424,7 +424,7 @@ function initEditor(root: HTMLElement): void {
         "",
       ) ?? ""
     )
-      .replace(/[\[\]\n]/g, " ")
+      .replace(/[[\]\n]/g, " ")
       .trim();
     placeImage(result.url, alt);
     setStatus("Gambar disisipkan.");

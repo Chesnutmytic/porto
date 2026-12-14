@@ -87,16 +87,16 @@ Sesi login berlaku 12 jam (`HttpOnly`, `SameSite=Lax`, `Secure` saat HTTPS), dil
 
 ## Struktur Halaman
 
-| Rute | Keterangan |
-|---|---|
-| `/` | Portofolio satu halaman |
-| `/projects/<slug>` | Halaman rincian proyek (404 bila draf/tidak ada) |
-| `/admin/login` | Login dashboard |
-| `/admin/projects` | Daftar & aksi proyek |
-| `/admin/projects/new` | Form proyek baru |
-| `/admin/projects/<id>` | Form sunting proyek |
-| `/media/<berkas>` | Gambar unggahan |
-| `/admin/logout` | POST untuk keluar |
+| Rute                   | Keterangan                                       |
+| ---------------------- | ------------------------------------------------ |
+| `/`                    | Portofolio satu halaman                          |
+| `/projects/<slug>`     | Halaman rincian proyek (404 bila draf/tidak ada) |
+| `/admin/login`         | Login dashboard                                  |
+| `/admin/projects`      | Daftar & aksi proyek                             |
+| `/admin/projects/new`  | Form proyek baru                                 |
+| `/admin/projects/<id>` | Form sunting proyek                              |
+| `/media/<berkas>`      | Gambar unggahan                                  |
+| `/admin/logout`        | POST untuk keluar                                |
 
 ## Lisensi
 
